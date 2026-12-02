@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Accidental browser-download copies of shipped artifacts
+* (1).pkl
+* (2).pkl
+* (3).pkl
+
+# Local notes and environment
+*.local
+.env
+.env.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

@@ -42,4 +42,4 @@ The app no longer calls NewsAPI or embeds an API credential. If a credential was
 
 Labels in the notebook are derived from dataset categories, which is a potential source of label errors and leakage. Audit the training data before relying on the model, and verify real-world claims with independent reporting.
 
-Created by Rakshita Hooda — [GitHub](https://github.com/rakshitahooda).
+Created by Rakshita Hooda: [GitHub](https://github.com/rakshitahooda).
