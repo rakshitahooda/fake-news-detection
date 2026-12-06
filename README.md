@@ -43,3 +43,7 @@ The app no longer calls NewsAPI or embeds an API credential. If a credential was
 Labels in the notebook are derived from dataset categories, which is a potential source of label errors and leakage. Audit the training data before relying on the model, and verify real-world claims with independent reporting.
 
 Created by Rakshita Hooda: [GitHub](https://github.com/rakshitahooda).
+
+## License
+
+This software is released under the MIT License. See [LICENSE](LICENSE) for the full text. The shipped model artifacts and the underlying news dataset remain subject to their own provenance and terms; see Training and evaluation above.
