@@ -1,5 +1,7 @@
 # Fake news text classifier
 
+[![Checks](https://github.com/rakshitahooda/fake-news-detection/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/rakshitahooda/fake-news-detection/actions/workflows/checks.yml)
+
 A small Streamlit demo using logistic regression and TF-IDF. It assigns the labels learned by the supplied model; it does not verify facts or establish that a story is true or false.
 
 ## Run locally
