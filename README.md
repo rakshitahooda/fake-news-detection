@@ -46,6 +46,15 @@ Labels in the notebook are derived from dataset categories, which is a potential
 
 Created by Rakshita Hooda: [GitHub](https://github.com/rakshitahooda).
 
+## Project files
+
+- `app.py`: the Streamlit app. Artifacts are loaded lazily on Predict, resolved relative to the app file rather than the current working directory.
+- `model.pkl` and `tfidf.pkl`: the shipped logistic regression model and TF-IDF vectorizer, kept beside `app.py`.
+- `FakeNewsDetection.ipynb`: the original training notebook.
+- `tests/test_app.py`: startup, blank-input and prediction tests using the shipped artifacts.
+- `requirements.txt`: runtime dependencies, including the pinned `scikit-learn==1.6.1` recorded in the artifacts.
+- `requirements-dev.txt`: test dependencies.
+
 ## License
 
 This software is released under the MIT License. See [LICENSE](LICENSE) for the full text. The shipped model artifacts and the underlying news dataset remain subject to their own provenance and terms; see Training and evaluation above.
