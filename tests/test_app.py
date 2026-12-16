@@ -26,3 +26,19 @@ def test_prediction_uses_packaged_artifacts_from_other_directory(tmp_path, monke
     assert not app.exception
     assert not app.error
     assert app.info[0].value in ("Model label: REAL", "Model label: FAKE")
+
+
+def test_label_for_prediction_accepts_only_exact_zero_or_one():
+    import importlib.util
+
+    import pytest
+
+    spec = importlib.util.spec_from_file_location("news_app", APP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert module.label_for_prediction(0) == "REAL"
+    assert module.label_for_prediction(1) == "FAKE"
+    for bad in (2, -1, 0.7, "1", True, None):
+        with pytest.raises(ValueError):
+            module.label_for_prediction(bad)

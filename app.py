@@ -17,6 +17,13 @@ def load_artifacts():
     return model, vectorizer
 
 
+def label_for_prediction(value):
+    """Map a model label to REAL or FAKE, accepting only exactly 0 or 1."""
+    if isinstance(value, bool) or value not in (0, 1):
+        raise ValueError("model label must be exactly 0 or 1")
+    return "REAL" if int(value) == 0 else "FAKE"
+
+
 def main():
     st.set_page_config(page_title="News text classifier", layout="centered")
     st.title("News text classifier")
@@ -30,14 +37,13 @@ def main():
             return
         try:
             model, vectorizer = load_artifacts()
-            prediction = int(model.predict(vectorizer.transform([text]))[0])
+            label = label_for_prediction(model.predict(vectorizer.transform([text]))[0])
+        except ValueError:
+            st.error("The model returned an unsupported label.")
+            return
         except Exception:
             st.error("The model could not run. Check the trusted model.pkl and tfidf.pkl files and the Python dependencies.")
             return
-        if prediction not in (0, 1):
-            st.error("The model returned an unsupported label.")
-            return
-        label = "REAL" if prediction == 0 else "FAKE"
         st.info(f"Model label: {label}")
         st.caption("Labels follow this project's training code (0 = REAL, 1 = FAKE); this does not establish whether the claim is true.")
 
