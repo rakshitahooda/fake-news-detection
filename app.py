@@ -24,6 +24,19 @@ def label_for_prediction(value):
     return "REAL" if int(value) == 0 else "FAKE"
 
 
+def predict_label(model, vectorizer, text):
+    """Return the label for one text, requiring exactly one model prediction."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("text must be a non-empty string")
+    try:
+        values = list(model.predict(vectorizer.transform([text])))
+    except TypeError as exc:
+        raise ValueError("model must return exactly one prediction") from exc
+    if len(values) != 1:
+        raise ValueError("model must return exactly one prediction")
+    return label_for_prediction(values[0])
+
+
 def main():
     st.set_page_config(page_title="News text classifier", layout="centered")
     st.title("News text classifier")
@@ -37,7 +50,7 @@ def main():
             return
         try:
             model, vectorizer = load_artifacts()
-            label = label_for_prediction(model.predict(vectorizer.transform([text]))[0])
+            label = predict_label(model, vectorizer, text)
         except ValueError:
             st.error("The model returned an unsupported label.")
             return

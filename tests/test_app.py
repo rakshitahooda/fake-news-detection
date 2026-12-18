@@ -42,3 +42,51 @@ def test_label_for_prediction_accepts_only_exact_zero_or_one():
     for bad in (2, -1, 0.7, "1", True, None):
         with pytest.raises(ValueError):
             module.label_for_prediction(bad)
+
+
+def _load_news_app_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("news_app", APP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_predict_label_accepts_exactly_one_prediction():
+    module = _load_news_app_module()
+
+    class Vectorizer:
+        def transform(self, texts):
+            assert texts == ["Some headline"]
+            return texts
+
+    class Model:
+        def predict(self, rows):
+            return [1]
+
+    assert module.predict_label(Model(), Vectorizer(), "Some headline") == "FAKE"
+
+
+def test_predict_label_rejects_bad_text_and_prediction_counts():
+    import pytest
+
+    module = _load_news_app_module()
+
+    class Vectorizer:
+        def transform(self, texts):
+            return texts
+
+    class Model:
+        def __init__(self, predictions):
+            self.predictions = predictions
+
+        def predict(self, rows):
+            return self.predictions
+
+    for bad_text in ("", "   ", None, 42):
+        with pytest.raises(ValueError):
+            module.predict_label(Model([0]), Vectorizer(), bad_text)
+    for bad_predictions in ([], [0, 1], 0, ["1"], [None]):
+        with pytest.raises(ValueError):
+            module.predict_label(Model(bad_predictions), Vectorizer(), "Some headline")
