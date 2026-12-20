@@ -39,7 +39,7 @@ def test_label_for_prediction_accepts_only_exact_zero_or_one():
 
     assert module.label_for_prediction(0) == "REAL"
     assert module.label_for_prediction(1) == "FAKE"
-    for bad in (2, -1, 0.7, "1", True, None):
+    for bad in (2, -1, 0.7, 1.0, 0.0, "1", True, None):
         with pytest.raises(ValueError):
             module.label_for_prediction(bad)
 
@@ -90,3 +90,16 @@ def test_predict_label_rejects_bad_text_and_prediction_counts():
     for bad_predictions in ([], [0, 1], 0, ["1"], [None]):
         with pytest.raises(ValueError):
             module.predict_label(Model(bad_predictions), Vectorizer(), "Some headline")
+
+
+def test_label_for_prediction_accepts_numpy_integers_only():
+    import numpy as np
+
+    import pytest
+
+    module = _load_news_app_module()
+    assert module.label_for_prediction(np.int64(0)) == "REAL"
+    assert module.label_for_prediction(np.int64(1)) == "FAKE"
+    for bad in (np.bool_(True), np.bool_(False), np.float64(1.0), np.float32(0.0)):
+        with pytest.raises(ValueError):
+            module.label_for_prediction(bad)

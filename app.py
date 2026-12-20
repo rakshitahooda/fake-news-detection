@@ -1,4 +1,5 @@
 """Local text-classification demo; predictions are not factual verification."""
+import numbers
 from pathlib import Path
 import pickle
 
@@ -18,8 +19,8 @@ def load_artifacts():
 
 
 def label_for_prediction(value):
-    """Map a model label to REAL or FAKE, accepting only exactly 0 or 1."""
-    if isinstance(value, bool) or value not in (0, 1):
+    """Map a model label to REAL or FAKE, accepting only integer 0 or 1."""
+    if isinstance(value, bool) or not isinstance(value, numbers.Integral) or int(value) not in (0, 1):
         raise ValueError("model label must be exactly 0 or 1")
     return "REAL" if int(value) == 0 else "FAKE"
 
