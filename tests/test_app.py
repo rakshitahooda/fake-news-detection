@@ -84,9 +84,12 @@ def test_predict_label_rejects_bad_text_and_prediction_counts():
         def predict(self, rows):
             return self.predictions
 
-    for bad_text in ("", "   ", None, 42):
+    for bad_text in ("", "   ", None, 42, "x" * (module.MAX_INPUT_CHARS + 1)):
         with pytest.raises(ValueError):
             module.predict_label(Model([0]), Vectorizer(), bad_text)
+    assert module.predict_label(
+        Model([0]), Vectorizer(), "x" * module.MAX_INPUT_CHARS
+    ) == "REAL"
     for bad_predictions in ([], [0, 1], 0, ["1"], [None]):
         with pytest.raises(ValueError):
             module.predict_label(Model(bad_predictions), Vectorizer(), "Some headline")

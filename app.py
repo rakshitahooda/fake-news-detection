@@ -6,6 +6,7 @@ import pickle
 import streamlit as st
 
 BASE_DIR = Path(__file__).resolve().parent
+MAX_INPUT_CHARS = 20_000
 
 
 @st.cache_resource
@@ -29,6 +30,8 @@ def predict_label(model, vectorizer, text):
     """Return the label for one text, requiring exactly one model prediction."""
     if not isinstance(text, str) or not text.strip():
         raise ValueError("text must be a non-empty string")
+    if len(text) > MAX_INPUT_CHARS:
+        raise ValueError(f"text must be at most {MAX_INPUT_CHARS} characters")
     try:
         values = list(model.predict(vectorizer.transform([text])))
     except TypeError as exc:
@@ -48,6 +51,9 @@ def main():
         text = user_input.strip()
         if not text:
             st.warning("Please enter some text.")
+            return
+        if len(text) > MAX_INPUT_CHARS:
+            st.warning(f"Please keep the input under {MAX_INPUT_CHARS:,} characters.")
             return
         try:
             model, vectorizer = load_artifacts()
