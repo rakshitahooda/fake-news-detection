@@ -32,6 +32,8 @@ def predict_label(model, vectorizer, text):
         raise ValueError("text must be a non-empty string")
     if len(text) > MAX_INPUT_CHARS:
         raise ValueError(f"text must be at most {MAX_INPUT_CHARS} characters")
+    if not callable(getattr(model, "predict", None)) or not callable(getattr(vectorizer, "transform", None)):
+        raise ValueError("model and vectorizer must provide predict and transform")
     try:
         values = list(model.predict(vectorizer.transform([text])))
     except TypeError as exc:

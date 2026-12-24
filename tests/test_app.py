@@ -106,3 +106,37 @@ def test_label_for_prediction_accepts_numpy_integers_only():
     for bad in (np.bool_(True), np.bool_(False), np.float64(1.0), np.float32(0.0)):
         with pytest.raises(ValueError):
             module.label_for_prediction(bad)
+
+
+def test_predict_label_rejects_missing_model_or_vectorizer():
+    import pytest
+
+    module = _load_news_app_module()
+
+    class Vectorizer:
+        def transform(self, texts):
+            return texts
+
+    class Model:
+        def predict(self, rows):
+            return [0]
+
+    class NoPredict:
+        pass
+
+    class NoTransform:
+        pass
+
+    for bad_model, bad_vectorizer in (
+        (None, Vectorizer()),
+        (NoPredict(), Vectorizer()),
+        (Model(), None),
+        (Model(), NoTransform()),
+        (Model(), SimpleNamespaceLike()),
+    ):
+        with pytest.raises(ValueError, match="predict and transform"):
+            module.predict_label(bad_model, bad_vectorizer, "Some headline")
+
+
+class SimpleNamespaceLike:
+    transform = "not callable"
