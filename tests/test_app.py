@@ -140,3 +140,29 @@ def test_predict_label_rejects_missing_model_or_vectorizer():
 
 class SimpleNamespaceLike:
     transform = "not callable"
+
+
+def test_predict_label_strips_padding_before_limit_and_transform():
+    import pytest
+
+    module = _load_news_app_module()
+    seen = []
+
+    class Vectorizer:
+        def transform(self, texts):
+            seen.extend(texts)
+            return texts
+
+    class Model:
+        def predict(self, rows):
+            return [0]
+
+    assert module.predict_label(Model(), Vectorizer(), "  Some headline  ") == "REAL"
+    assert seen == ["Some headline"]
+    padded_at_limit = "  " + "x" * module.MAX_INPUT_CHARS + "  "
+    assert module.predict_label(Model(), Vectorizer(), padded_at_limit) == "REAL"
+    assert seen[-1] == "x" * module.MAX_INPUT_CHARS
+    with pytest.raises(ValueError):
+        module.predict_label(
+            Model(), Vectorizer(), "  " + "x" * (module.MAX_INPUT_CHARS + 1) + "  "
+        )

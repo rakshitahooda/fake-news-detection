@@ -30,12 +30,13 @@ def predict_label(model, vectorizer, text):
     """Return the label for one text, requiring exactly one model prediction."""
     if not isinstance(text, str) or not text.strip():
         raise ValueError("text must be a non-empty string")
-    if len(text) > MAX_INPUT_CHARS:
+    cleaned = text.strip()
+    if len(cleaned) > MAX_INPUT_CHARS:
         raise ValueError(f"text must be at most {MAX_INPUT_CHARS} characters")
     if not callable(getattr(model, "predict", None)) or not callable(getattr(vectorizer, "transform", None)):
         raise ValueError("model and vectorizer must provide predict and transform")
     try:
-        values = list(model.predict(vectorizer.transform([text])))
+        values = list(model.predict(vectorizer.transform([cleaned])))
     except TypeError as exc:
         raise ValueError("model must return exactly one prediction") from exc
     if len(values) != 1:
@@ -48,7 +49,7 @@ def main():
     st.title("News text classifier")
     st.write("Explore how a TF-IDF / logistic-regression model classifies news text.")
     st.caption("A model prediction is not a fact-check. Verify claims against independent sources.")
-    user_input = st.text_area("Paste a headline or article:")
+    user_input = st.text_area("Paste a headline or article:", max_chars=MAX_INPUT_CHARS)
     if st.button("Predict"):
         text = user_input.strip()
         if not text:

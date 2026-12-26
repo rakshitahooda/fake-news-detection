@@ -19,7 +19,7 @@ python -m streamlit run app.py
 
 Keep `model.pkl` and `tfidf.pkl` beside `app.py`. Paths are resolved relative to the app, not the current working directory. Only load trusted pickle files: they can execute Python code.
 
-Enter text and select Predict. Blank input is rejected; prediction only runs after a click. The training code maps 0 to REAL and 1 to FAKE. The displayed label is a statistical pattern classification, not evidence about the truth of the claim.
+Enter text and select Predict. Blank input is rejected; prediction only runs after a click. Input is limited to 20,000 characters, and surrounding whitespace does not count toward that limit. The training code maps 0 to REAL and 1 to FAKE. The displayed label is a statistical pattern classification, not evidence about the truth of the claim.
 
 ## Tests
 
