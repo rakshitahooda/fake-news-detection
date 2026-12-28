@@ -36,8 +36,12 @@ def predict_label(model, vectorizer, text):
     if not callable(getattr(model, "predict", None)) or not callable(getattr(vectorizer, "transform", None)):
         raise ValueError("model and vectorizer must provide predict and transform")
     try:
-        values = list(model.predict(vectorizer.transform([cleaned])))
-    except TypeError as exc:
+        transformed = vectorizer.transform([cleaned])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("vectorizer must transform the input text") from exc
+    try:
+        values = list(model.predict(transformed))
+    except (TypeError, ValueError) as exc:
         raise ValueError("model must return exactly one prediction") from exc
     if len(values) != 1:
         raise ValueError("model must return exactly one prediction")

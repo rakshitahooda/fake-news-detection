@@ -142,6 +142,40 @@ class SimpleNamespaceLike:
     transform = "not callable"
 
 
+def test_predict_label_normalizes_transform_and_predict_failures():
+    import pytest
+
+    module = _load_news_app_module()
+
+    class GoodVectorizer:
+        def transform(self, texts):
+            return texts
+
+    class ValueErrorVectorizer:
+        def transform(self, texts):
+            raise ValueError("feature mismatch")
+
+    class TypeErrorVectorizer:
+        def transform(self, texts):
+            raise TypeError("bad input")
+
+    class GoodModel:
+        def predict(self, rows):
+            return [0]
+
+    class ValueErrorModel:
+        def predict(self, rows):
+            raise ValueError("bad rows")
+
+    with pytest.raises(ValueError, match="vectorizer must transform"):
+        module.predict_label(GoodModel(), ValueErrorVectorizer(), "Some headline")
+    with pytest.raises(ValueError, match="vectorizer must transform"):
+        module.predict_label(GoodModel(), TypeErrorVectorizer(), "Some headline")
+    with pytest.raises(ValueError, match="exactly one prediction"):
+        module.predict_label(ValueErrorModel(), GoodVectorizer(), "Some headline")
+    assert module.predict_label(GoodModel(), GoodVectorizer(), "Some headline") == "REAL"
+
+
 def test_predict_label_strips_padding_before_limit_and_transform():
     import pytest
 
