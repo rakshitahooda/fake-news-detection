@@ -53,6 +53,22 @@ def _load_news_app_module():
     return module
 
 
+def test_error_message_shows_the_prediction_problem(tmp_path):
+    import pickle
+    import shutil
+
+    local_app = tmp_path / "app.py"
+    shutil.copyfile(APP, local_app)
+    (tmp_path / "model.pkl").write_bytes(pickle.dumps(42))
+    (tmp_path / "tfidf.pkl").write_bytes(pickle.dumps(42))
+    app = AppTest.from_file(str(local_app)).run()
+    app.text_area[0].input("Some headline")
+    app.button[0].click().run()
+    assert not app.exception
+    assert "must provide predict and transform" in app.error[0].value
+    assert "unsupported label" not in app.error[0].value
+
+
 def test_predict_label_accepts_exactly_one_prediction():
     module = _load_news_app_module()
 

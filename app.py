@@ -65,8 +65,8 @@ def main():
         try:
             model, vectorizer = load_artifacts()
             label = predict_label(model, vectorizer, text)
-        except ValueError:
-            st.error("The model returned an unsupported label.")
+        except ValueError as exc:
+            st.error(f"Prediction could not run: {exc}")
             return
         except Exception:
             st.error("The model could not run. Check the trusted model.pkl and tfidf.pkl files and the Python dependencies.")
