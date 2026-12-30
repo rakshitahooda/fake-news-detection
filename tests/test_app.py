@@ -58,7 +58,12 @@ def test_error_message_shows_the_prediction_problem(tmp_path):
     import shutil
 
     local_app = tmp_path / "app.py"
-    shutil.copyfile(APP, local_app)
+    local_app.write_text(
+        APP.read_text().replace(
+            'if __name__ == "__main__":',
+            'load_artifacts.clear()\n\nif __name__ == "__main__":',
+        )
+    )
     (tmp_path / "model.pkl").write_bytes(pickle.dumps(42))
     (tmp_path / "tfidf.pkl").write_bytes(pickle.dumps(42))
     app = AppTest.from_file(str(local_app)).run()
