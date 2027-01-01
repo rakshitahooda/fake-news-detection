@@ -12,10 +12,13 @@ MAX_INPUT_CHARS = 20_000
 @st.cache_resource
 def load_artifacts():
     # Only load the trusted artifacts shipped with this project: pickle can run code.
-    with (BASE_DIR / "model.pkl").open("rb") as handle:
-        model = pickle.load(handle)
-    with (BASE_DIR / "tfidf.pkl").open("rb") as handle:
-        vectorizer = pickle.load(handle)
+    try:
+        with (BASE_DIR / "model.pkl").open("rb") as handle:
+            model = pickle.load(handle)
+        with (BASE_DIR / "tfidf.pkl").open("rb") as handle:
+            vectorizer = pickle.load(handle)
+    except Exception as exc:
+        raise ValueError("trusted model artifacts could not be loaded") from exc
     return model, vectorizer
 
 

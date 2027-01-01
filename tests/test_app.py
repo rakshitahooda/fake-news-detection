@@ -221,3 +221,30 @@ def test_predict_label_strips_padding_before_limit_and_transform():
         module.predict_label(
             Model(), Vectorizer(), "  " + "x" * (module.MAX_INPUT_CHARS + 1) + "  "
         )
+
+
+def test_load_artifacts_reports_missing_or_corrupt_artifacts(tmp_path, monkeypatch):
+    import pickle
+
+    import pytest
+
+    module = _load_news_app_module()
+    monkeypatch.setattr(module, "BASE_DIR", tmp_path)
+    clear = getattr(module.load_artifacts, "clear", None)
+    if callable(clear):
+        clear()
+    try:
+        with pytest.raises(ValueError, match="could not be loaded") as missing:
+            module.load_artifacts()
+        assert missing.value.__cause__ is not None
+        (tmp_path / "model.pkl").write_bytes(b"not a pickle")
+        (tmp_path / "tfidf.pkl").write_bytes(b"not a pickle")
+        with pytest.raises(ValueError, match="could not be loaded") as corrupt:
+            module.load_artifacts()
+        assert corrupt.value.__cause__ is not None
+        (tmp_path / "model.pkl").write_bytes(pickle.dumps(42))
+        (tmp_path / "tfidf.pkl").write_bytes(pickle.dumps(42))
+        assert module.load_artifacts() == (42, 42)
+    finally:
+        if callable(clear):
+            clear()
